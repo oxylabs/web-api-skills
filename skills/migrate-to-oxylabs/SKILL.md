@@ -1,6 +1,6 @@
 ---
 name: migrate-to-oxylabs
-description: Move a codebase from another web search or scraping API — Tavily, Exa, Firecrawl, Perplexity Search, Brave Search, Linkup — to the Oxylabs Web API. Use when asked to migrate, switch, replace, swap out, rip out or evaluate against one of those providers, when a repo already calls one of their endpoints and someone wants Oxylabs instead, or when someone asks what the equivalent parameter or response field is. Do NOT use it for the first integration of a greenfield project — that is `oxylabs-web-api`.
+description: Move a codebase from another web search or scraping API — Tavily, Exa, Firecrawl, Brave Search, Linkup — to the Oxylabs Web API. Use when asked to migrate, switch, replace, swap out, rip out or evaluate against one of those providers, when a repo already calls one of their endpoints and someone wants Oxylabs instead, or when someone asks what the equivalent parameter or response field is. Do NOT use it for the first integration of a greenfield project — that is `oxylabs-web-api`.
 user-invocable: true
 argument-hint: <provider to migrate from>
 metadata:
@@ -20,11 +20,11 @@ file is only about getting off the old one.
 
 ```bash
 # Which provider is actually in use, and where
-grep -rniE "tavily|exa\.ai|firecrawl|perplexity\.ai|api\.search\.brave|linkup\.so" \
+grep -rniE "tavily|exa\.ai|firecrawl|api\.search\.brave|linkup\.so" \
   --include='*.py' --include='*.ts' --include='*.js' --include='*.go' --include='*.rb' . \
   | grep -v node_modules
 # And the keys they read
-grep -rnoE "(TAVILY|EXA|FIRECRAWL|PERPLEXITY|BRAVE|LINKUP)_API_KEY" . | grep -v node_modules
+grep -rnoE "(TAVILY|EXA|FIRECRAWL|BRAVE|LINKUP)_API_KEY" . | grep -v node_modules
 ```
 
 Migrate the **call sites**, not the SDK. Most of these providers ship a client library whose
@@ -79,17 +79,6 @@ The closest fit in the list — Firecrawl also splits search from scrape.
 | `/v2/crawl`, `/v2/map` | — | **No crawl and no sitemap.** If the code crawls a whole domain, Oxylabs does not replace that half; keep it or rethink the design |
 | `tbs` | — | Not supported |
 
-### Perplexity Search → `/v1/search`
-
-| Perplexity | Oxylabs | Note |
-|---|---|---|
-| `max_results` | `max_results` | |
-| `country` (ISO alpha-2) | `location` (ISO alpha-2) | Same code |
-| `search_context_size`, `max_tokens`, `max_tokens_per_page` | — | Scrape only what you decide to read; that is the budget control |
-| `search_domain_filter` | — | Client-side |
-| `search_recency_filter`, `*_date_filter` | — | Not supported |
-| Chat completions with citations | — | **Oxylabs returns sources, not prose.** The synthesis is your agent's job |
-
 ### Brave Search → `/v1/search`
 
 | Brave | Oxylabs | Note |
@@ -117,13 +106,13 @@ The closest fit in the list — Firecrawl also splits search from scrape.
 
 Every provider returns a list of results with a title, a snippet and a URL. The renames:
 
-| Concept | Tavily | Exa | Firecrawl | Perplexity | Brave | Oxylabs |
-|---|---|---|---|---|---|---|
-| Envelope | `results` | `results` | `data.web` | `results` | `web.results` | `results` |
-| Title | `title` | `title` | `title` | `title` | `title` | `title` |
-| Snippet | `content` | `text`/`highlights` | `description` | `snippet` | `description` | `outline` (list) |
-| URL | `url` | `url` | `url` | `url` | `url` | `url` |
-| Rank | implicit | implicit | implicit | implicit | implicit | `metadata.position` |
+| Concept | Tavily | Exa | Firecrawl | Brave | Oxylabs |
+|---|---|---|---|---|---|
+| Envelope | `results` | `results` | `data.web` | `web.results` | `results` |
+| Title | `title` | `title` | `title` | `title` | `title` |
+| Snippet | `content` | `text`/`highlights` | `description` | `description` | `outline` (list) |
+| URL | `url` | `url` | `url` | `url` | `url` |
+| Rank | implicit | implicit | implicit | implicit | `metadata.position` |
 
 `outline` catches people out twice: it is the field most often missed in a port, and it is a
 list of strings, not one string — join it (`" ".join(r["outline"])`) or take `outline[0]` where
@@ -144,8 +133,8 @@ charged, so one retry is free.
 Say these out loud before the migration starts, because finding them halfway through is
 worse:
 
-1. **No synthesised answer.** Tavily's `include_answer`, Perplexity's completions and
-   Linkup's `sourcedAnswer` have no equivalent. The agent reads the sources and writes the
+1. **No synthesised answer.** Tavily's `include_answer` and Linkup's
+   `sourcedAnswer` have no equivalent. The agent reads the sources and writes the
    answer. For an agent this is usually an improvement — the citations are real — but it is
    a code change, not a config change.
 2. **No crawl, no sitemap.** Firecrawl `/crawl` and `/map` have no counterpart.

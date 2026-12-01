@@ -20,7 +20,7 @@ This repo works two ways: as a **Claude Code plugin** (the skills plus the Oxyla
 |---|---|
 | `oxylabs-web-api` | Mechanics — the MCP tools, endpoint parameters (search, company search, scrape), latency, errors, retries, and a CLI helper |
 | `oxylabs-web-research` | The research method — search, pick sources, read, cite |
-| `migrate-to-oxylabs` | Porting off Tavily, Exa, Firecrawl, Perplexity, Brave or Linkup |
+| `migrate-to-oxylabs` | Porting off Tavily, Exa, Firecrawl, Brave or Linkup |
 
 ## Install
 

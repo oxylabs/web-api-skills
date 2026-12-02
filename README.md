@@ -50,7 +50,7 @@ repo-local install, or a bare `cp -R skills/* ~/.claude/skills/`) also works.
 
 ## API key
 
-1. Log in to the [Oxylabs dashboard](https://dashboard.oxylabs.io).
+1. Log in to the [Oxylabs dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877).
 2. Create a **Web API** instance — keys from other Oxylabs products don't work here.
 3. Generate an API key on that instance.
 4. For the Claude Code plugin, paste it when Claude Code asks. For skills installed any
@@ -122,4 +122,4 @@ MIT
 
 ## Contact Us
 
-If you have questions or need support, reach out to us at [support@oxylabs.io](mailto:support@oxylabs.io), or through live chat in the [Oxylabs Dashboard](https://dashboard.oxylabs.io/). For enterprise inquiries, contact your dedicated account manager.
+If you have questions or need support, reach out to us at [support@oxylabs.io](mailto:support@oxylabs.io), or through live chat in the [Oxylabs Dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877). For enterprise inquiries, contact your dedicated account manager.

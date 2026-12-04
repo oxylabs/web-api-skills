@@ -127,7 +127,7 @@ KEY_FACTS = (
     ("industry",),
     ("type",),
     ("founded_year",),
-    ("employees_count",),
+    ("linkedin_employees_count",),
     ("headquarters", "city"),
     ("headquarters", "country"),
     ("funding", "total_usd"),

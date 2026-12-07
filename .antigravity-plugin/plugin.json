@@ -1,0 +1,33 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "oxylabs-web-api",
+  "displayName": "Oxylabs Web API",
+  "version": "1.2.0",
+  "description": "Live web search, page reading and company lookup through the Oxylabs Web API: country-accurate SERP results, pages a plain fetch cannot retrieve.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Search the web for the latest news on the EU AI Act and cite your sources",
+    "Read https://oxylabs.io/products/web-api and summarize it",
+    "Find companies that compete with Figma and compare their size and funding"
+  ],
+  "author": {
+    "name": "Oxylabs",
+    "email": "support@oxylabs.io",
+    "url": "https://oxylabs.io"
+  },
+  "homepage": "https://github.com/oxylabs/web-api-skills",
+  "repository": "https://github.com/oxylabs/web-api-skills",
+  "license": "MIT",
+  "keywords": [
+    "oxylabs",
+    "web-api",
+    "search",
+    "web-search",
+    "company-search",
+    "scraping",
+    "serp",
+    "research",
+    "markdown",
+    "mcp"
+  ]
+}

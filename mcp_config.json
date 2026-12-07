@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "web-api": {
+      "serverUrl": "https://mcp.oxylabs.io/web-api-mcp",
+      "headers": {
+        "Authorization": "Bearer ${OXYLABS_WEB_API_KEY}"
+      },
+      "variables": [
+        {
+          "name": "OXYLABS_WEB_API_KEY",
+          "title": "Oxylabs Web API key",
+          "description": "From a Web API instance in the Oxylabs dashboard. Keys from other Oxylabs products don't work.",
+          "link": "https://dashboard.oxylabs.io"
+        }
+      ]
+    }
+  }
+}

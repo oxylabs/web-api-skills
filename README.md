@@ -22,6 +22,34 @@ This repo works two ways: as a **plugin** for Claude Code, Cursor, Codex or Anti
 | `oxylabs-web-research` | The research method — search, pick sources, read, cite |
 | `migrate-to-oxylabs` | Porting off Tavily, Exa, Firecrawl, Brave or Linkup |
 
+- [What are the Web API skills?](#what-are-the-web-api-skills)
+- [Install](#install)
+- [API key](#api-key)
+- [Where your data goes](#where-your-data-goes)
+- [MCP server](#mcp-server-optional-recommended)
+- [The helper script standalone](#the-helper-script-standalone)
+- [Troubleshooting](#troubleshooting)
+- [Practical use cases](#practical-use-cases)
+- [Why choose Oxylabs?](#why-choose-oxylabs)
+- [FAQ](#faq)
+- [Learn More](#learn-more)
+- [Contact Us](#contact-us)
+
+## What are the Web API skills?
+
+An agent skill is a directory of instructions a coding agent loads before it writes code. These three
+teach an agent to use the [Oxylabs Web API](https://developers.oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877) for live web search and page reading: which
+endpoint answers which question, what the parameters mean, how to handle latency, errors and retries,
+and how to cite what it read.
+
+The repository works two ways. As a **plugin** — for Claude Code, Cursor, Codex or Antigravity — it
+installs the skills together with the Oxylabs-hosted MCP server in one step, so the agent gets both
+the method and the tools. As plain **agent skills**, it drops three directories into any skills-aware
+agent, with no server involved.
+
+Skills carry no credentials. Your Web API key is supplied separately, as described under
+[API key](#api-key), and goes only to Oxylabs — see [Where your data goes](#where-your-data-goes).
+
 ## Install
 
 Works with any skills-aware agent (Claude Code, Cursor, Codex, …):
@@ -120,6 +148,55 @@ python skills/oxylabs-web-api/scripts/web_api.py scrape "https://example.com/art
   Cursor" button, Cursor merges the two into one **Oxylabs Web API** server under **MCPs**.
   Open it and switch the source to **Plugin** (the old **User** one reads the key from an
   environment variable that Cursor doesn't see when started from the Dock).
+
+## Practical use cases
+
+| Use case | How the skills help |
+| --- | --- |
+| Giving a coding agent live web access | The agent searches, picks sources, reads them in full and cites them, instead of answering from memory |
+| Grounding an answer in current pages | `oxylabs-web-research` supplies the method: search, select, read, cite |
+| Writing correct Web API calls | `oxylabs-web-api` covers the endpoints, parameters, latency, errors and retries |
+| Porting off another search API | `migrate-to-oxylabs` ports a codebase off Tavily, Exa, Firecrawl, Brave or Linkup |
+| Working without a running server | The skills' helper script calls the Web API directly, so no MCP process is required |
+| Scripting outside an agent | `web_api.py` is stdlib-only Python and runs on its own from the command line |
+
+## Why choose Oxylabs?
+
+- **Search and read in one place:** ranked results and full page content from the same API, so an agent can cite what it actually read.
+- **Clean Markdown by default:** pages come back ready for a context window instead of raw HTML.
+- **Access handled for you:** JavaScript rendering, proxy rotation and traffic challenges are the service's problem, not your code's.
+- **Nothing to maintain:** the hosted MCP server is run and updated by Oxylabs; self-host only if you want to.
+- **Pay for results, not attempts:** you are charged for successfully delivered results — see [pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877).
+- **Support around the clock:** 24/7 support, trusted by 15,000+ clients globally.
+
+To evaluate our products before purchasing, you may request a free trial by submitting an inquiry. Free trials are subject to approval and involve no upfront commitment.
+
+## FAQ
+
+### Do I need the MCP server as well?
+
+No. The skills work on their own — their helper script calls the Web API directly. The server adds
+typed tools the agent can call, which is why the plugin installs both. It also bundles the
+`oxylabs-web-api` skill as a resource, so connecting the server alone still gives an agent the method.
+
+### Why does my key return 401?
+
+Almost always because it belongs to a different Oxylabs product. Web API needs its own instance and
+its own key — see [API key](#api-key).
+
+### What does a 429 with `QUOTA_EXCEEDED` mean?
+
+The plan's quota is spent. Retrying will not help; top up or move to a larger plan.
+
+### Which agents can run these skills?
+
+Any skills-aware agent — Claude Code, Cursor, Codex and others. `npx skills add` works everywhere;
+Claude Code, Cursor and Antigravity can take the repository as a plugin instead.
+
+### Where does my data go?
+
+Only to Oxylabs: `mcp.oxylabs.io` for the hosted server and `webapi.oxylabs.io` for the API itself.
+Nothing is sent anywhere else. [Where your data goes](#where-your-data-goes) has the detail.
 
 ## Learn More
 

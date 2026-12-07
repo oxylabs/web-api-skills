@@ -13,7 +13,7 @@
 
 Welcome to the official repository overview for Oxylabs' Web API Skills. This guide is a developer-focused, technical reference covering what Web API Skills do. Skills that teach a coding agent to use the Oxylabs Web API for live web search and web fetch.
 
-This repo works two ways: as a **Claude Code plugin** (the skills plus the Oxylabs-hosted MCP server, set up in one install) or as plain **agent skills** for Claude Code, Cursor, Codex and other skills-aware agents. See [Install](#install).
+This repo works two ways: as a **plugin** for Claude Code, Cursor, Codex or Antigravity (the skills plus the Oxylabs-hosted MCP server, set up in one install) or as plain **agent skills** for any skills-aware agent. See [Install](#install).
 
 
 | Skill | Use it for |
@@ -45,6 +45,18 @@ Cursor takes the same repo as a plugin too (`.cursor-plugin/`): the skills plus 
 MCP server. Install **Oxylabs Web API** from the Cursor Marketplace, then set your key as
 `OXYLABS_WEB_API_KEY` under **Plugins → Configure**.
 
+Antigravity takes the same repo as a plugin too (`.antigravity-plugin/`, `mcp_config.json`):
+the skills plus the same hosted MCP server. Install it with the Antigravity CLI:
+
+```bash
+agy plugin install https://github.com/oxylabs/web-api-skills
+```
+
+The plugin stays off until it has your key. In the CLI, run `agy`, open `/plugin`, select
+**oxylabs-web-api** under **Installed** and press Space to turn it on; in the Antigravity
+app, turn it on under **Customizations → Installed**. Either way, Antigravity then asks for
+your **Oxylabs Web API key**.
+
 Skills are plain directories, so `git clone` + `./install.sh` (or `--project` for a
 repo-local install, or a bare `cp -R skills/* ~/.claude/skills/`) also works.
 
@@ -53,8 +65,8 @@ repo-local install, or a bare `cp -R skills/* ~/.claude/skills/`) also works.
 1. Log in to the [Oxylabs dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877).
 2. Create a **Web API** instance — keys from other Oxylabs products don't work here.
 3. Generate an API key on that instance.
-4. For the Claude Code plugin, paste it when Claude Code asks. For skills installed any
-   other way, `export OXYLABS_WEB_API_KEY=<key>`.
+4. For the Claude Code or Antigravity plugin, paste it when the agent asks. For skills
+   installed any other way, `export OXYLABS_WEB_API_KEY=<key>`.
 
 Start a new session and run `/skills` — all three skills should be listed.
 

@@ -2,9 +2,10 @@
 # The directory takes only text, JSON, YAML and image files from organizations it
 # hasn't verified, and no `context` key in skill front matter, so the branch drops
 # install.sh, the helper script and `context: fork`, and points the skills at raw
-# HTTP instead of the script. It also drops .codex-plugin, .cursor-plugin and
-# mcp.json, which only Codex and Cursor read; the directory refuses mcp.json
-# because it reads the key from an environment variable. The plugin always has
+# HTTP instead of the script. It also drops .codex-plugin, .cursor-plugin,
+# .antigravity-plugin, mcp.json and mcp_config.json, which only Codex, Cursor and
+# Antigravity read; the directory refuses mcp.json and mcp_config.json because
+# they read the key from an environment variable. The plugin always has
 # the MCP server, so nothing the plugin uses is lost. Everything else on the
 # branch is main as is.
 #
@@ -34,7 +35,7 @@ jobs:
       - name: Remove what the directory refuses
         run: |
           git rm -rq install.sh skills/oxylabs-web-api/scripts
-          git rm -rq --ignore-unmatch .github .codex-plugin .cursor-plugin mcp.json
+          git rm -rq --ignore-unmatch .github .codex-plugin .cursor-plugin .antigravity-plugin mcp.json mcp_config.json
 
       - name: Point the skills at raw HTTP
         shell: python

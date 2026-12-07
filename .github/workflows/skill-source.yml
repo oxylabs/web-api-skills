@@ -1,0 +1,22 @@
+# Fails a PR that edits skills/oxylabs-web-api/ by hand. That skill is edited in
+# web-api-mcp, next to the tools it describes, and web-api-mcp's Sync skill workflow
+# copies it here as a PR from the bot/sync-skill branch. An edit made here would be
+# overwritten by the next sync, so make it in web-api-mcp instead.
+name: Skill source
+
+on:
+  pull_request:
+    paths:
+      - skills/oxylabs-web-api/**
+
+permissions: {}
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only the sync from web-api-mcp changes this skill
+        if: github.head_ref != 'bot/sync-skill'
+        run: |
+          echo "::error::skills/oxylabs-web-api/ is copied from web-api-mcp (src/oxylabs_web_api_mcp/skills/oxylabs-web-api/). Make this change there; its Sync skill workflow brings it here."
+          exit 1

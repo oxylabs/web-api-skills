@@ -107,6 +107,14 @@ python skills/oxylabs-web-api/scripts/web_api.py companies "electric vehicle bat
 python skills/oxylabs-web-api/scripts/web_api.py scrape "https://example.com/article"
 ```
 
+## Changing the skills
+
+`oxylabs-web-api` is edited in [web-api-mcp](https://github.com/oxylabs/web-api-mcp), in
+`src/oxylabs_web_api_mcp/skills/oxylabs-web-api/`, next to the tools and API fields it
+describes. When that changes on web-api-mcp `main`, a PR copies it here and merges itself
+once the checks pass, so don't edit `skills/oxylabs-web-api/` here: a PR that does fails
+the `Skill source` check. `migrate-to-oxylabs` and `oxylabs-web-research` are edited here.
+
 ## Troubleshooting
 
 - **401 with a valid-looking key** — it is almost always a key from a different Oxylabs

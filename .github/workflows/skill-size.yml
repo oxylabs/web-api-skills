@@ -1,0 +1,33 @@
+# Fails when a SKILL.md grows past 23,000 bytes. Some agents load only the start of a
+# long skill (Antigravity reads the first 24,000 bytes of the body), so anything past
+# that is silently lost. Move detail into a file next to the skill instead.
+name: Skill size
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Check every SKILL.md is under the limit
+        run: |
+          limit=23000
+          status=0
+          for f in skills/*/SKILL.md; do
+            size=$(wc -c < "$f")
+            if [ "$size" -gt "$limit" ]; then
+              echo "::error file=$f::$f is $size bytes; keep it under $limit."
+              status=1
+            else
+              echo "$f: $size bytes"
+            fi
+          done
+          exit $status

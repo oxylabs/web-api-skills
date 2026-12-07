@@ -4,7 +4,8 @@
 Usage:
     python web_api.py search "query" [--max-results 10] [--location DE] [--scrape-top N]
     python web_api.py companies "query" [--max-results 10] [--full]
-    python web_api.py scrape "https://example.com" [--format markdown|html] [--location DE] [--run-js]
+    python web_api.py scrape "https://example.com" [--format markdown|html] [--location DE]
+                             [--run-js]
 
 Scrapes request Markdown from the API by default — it renders server-side, so nothing is
 converted here.
@@ -62,7 +63,10 @@ def call(path: str, payload: dict, method: str = "POST", timeout: float = TIMEOU
             # A 2xx is not the whole story: "faulted" in the envelope means the work
             # failed upstream even though the status code says otherwise.
             # The search endpoints name the field `state`, others `status`.
-            if isinstance(result, dict) and "faulted" in (result.get("status"), result.get("state")):
+            if isinstance(result, dict) and "faulted" in (
+                result.get("status"),
+                result.get("state"),
+            ):
                 die(f"{path} returned a 2xx but faulted: {str(result)[:ERROR_KEEP]}")
             return result
         except urllib.error.HTTPError as exc:
@@ -181,7 +185,9 @@ def do_companies(args: argparse.Namespace) -> dict:
         out["results"] = [key_facts(r) for r in out["results"]]
         # The API may send its own `note`; keep it and add ours.
         existing = out.get("note")
-        out["note"] = f"{existing} {TRIM_NOTE}" if isinstance(existing, str) and existing else TRIM_NOTE
+        out["note"] = (
+            f"{existing} {TRIM_NOTE}" if isinstance(existing, str) and existing else TRIM_NOTE
+        )
     return out
 
 
@@ -215,13 +221,19 @@ def main() -> None:
     c = sub.add_parser("companies", help="search companies by name or description")
     c.add_argument(
         "query",
-        help="a company name, or a description of the companies wanted; there is no --location, so put the country or city here",
+        help=(
+            "a company name, or a description of the companies wanted; "
+            "there is no --location, so put the country or city here"
+        ),
     )
     c.add_argument("--max-results", type=int, default=10, help="1-100, default 10")
     c.add_argument(
         "--full",
         action="store_true",
-        help="print whole profiles (investors, web traffic) instead of key facts; keep --max-results small",
+        help=(
+            "print whole profiles (investors, web traffic) instead of key facts; "
+            "keep --max-results small"
+        ),
     )
 
     p = sub.add_parser("scrape", help="read one URL")

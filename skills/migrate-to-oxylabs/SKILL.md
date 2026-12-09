@@ -151,7 +151,7 @@ Worth writing into the migration PR rather than asserting:
 
 - **Results ranked for the country you asked for**, not a semantic match on your phrasing
   someone else rebuilt. Verify with the same query at two `location` values.
-- **Pages a plain client cannot fetch.** JS-heavy, bot-protected, geo-gated. Verify against a
+- **Pages plain HTTP clients can't load reliably.** JS-heavy, complex, geo-gated. Verify against a
   URL the old provider returned empty.
 - **Markdown rendered server-side**, so no HTML-to-Markdown dependency and no tokens spent on
   markup. Verify by deleting that dependency.

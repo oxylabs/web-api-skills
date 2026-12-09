@@ -1,7 +1,7 @@
 {
   "name": "oxylabs-web-api",
-  "version": "1.2.0",
-  "description": "Live web search and page reading through the Oxylabs Web API: real SERP results, country-accurate, and pages that a plain fetch cannot retrieve. Runs on the Oxylabs-hosted MCP server with your Web API key.",
+  "version": "1.2.1",
+  "description": "Live web search and page reading through the Oxylabs Web API: real SERP results, country-accurate, and pages that plain HTTP clients can't load reliably. Runs on the Oxylabs-hosted MCP server with your Web API key.",
   "author": {
     "name": "Oxylabs",
     "email": "support@oxylabs.io",
@@ -19,7 +19,6 @@
     "serp",
     "research",
     "markdown",
-    "anti-bot",
     "mcp"
   ],
   "skills": "./skills/",
@@ -36,7 +35,7 @@
   "interface": {
     "displayName": "Oxylabs Web API",
     "shortDescription": "Live web search and page reading",
-    "longDescription": "Search the live web and read any page through the Oxylabs Web API: real SERP results from the target country, JS-heavy and bot-protected pages included, Markdown rendered server-side. Includes skills for web research with citations and for migrating from other search APIs. Needs an Oxylabs Web API key in the OXYLABS_WEB_API_KEY environment variable.",
+    "longDescription": "Search the live web and read any page through the Oxylabs Web API: real SERP results from the target country, JS-heavy and complex pages included, Markdown rendered server-side. Includes skills for web research with citations and for migrating from other search APIs. Needs an Oxylabs Web API key in the OXYLABS_WEB_API_KEY environment variable.",
     "developerName": "Oxylabs",
     "category": "Research",
     "capabilities": [

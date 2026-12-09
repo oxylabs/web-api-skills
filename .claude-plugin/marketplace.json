@@ -7,12 +7,12 @@
     "url": "https://oxylabs.io"
   },
   "description": "Oxylabs Web API — live web search, page reading and company lookup for agents.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "plugins": [
     {
       "name": "oxylabs-web-api",
       "source": "./",
-      "description": "Search the live web and read any page: real SERP results from the target country, JS-heavy and bot-protected pages included, Markdown rendered server-side. Company search returns profiles: industry, size, funding, revenue.",
+      "description": "Search the live web and read any page: real SERP results from the target country, JS-heavy and complex pages included, Markdown rendered server-side. Company search returns profiles: industry, size, funding, revenue.",
       "author": {
         "name": "Oxylabs",
         "url": "https://oxylabs.io"
@@ -25,7 +25,6 @@
         "scraping",
         "serp",
         "research",
-        "anti-bot",
         "mcp"
       ],
       "category": "scraping"

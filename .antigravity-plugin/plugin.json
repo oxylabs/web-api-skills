@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "oxylabs-web-api",
   "displayName": "Oxylabs Web API",
-  "version": "1.2.0",
-  "description": "Live web search, page reading and company lookup through the Oxylabs Web API: country-accurate SERP results, pages a plain fetch cannot retrieve.",
+  "version": "1.2.1",
+  "description": "Live web search, page reading and company lookup through the Oxylabs Web API: country-accurate SERP results, pages that plain HTTP clients can't load reliably.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "Search the web for the latest news on the EU AI Act and cite your sources",

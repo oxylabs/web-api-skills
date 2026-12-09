@@ -187,7 +187,7 @@ the `Skill source` check. `migrate-to-oxylabs` and `oxylabs-web-research` are ed
 
 - **Search and read in one place:** ranked results and full page content from the same API, so an agent can cite what it actually read.
 - **Clean Markdown by default:** pages come back ready for a context window instead of raw HTML.
-- **Improves web access reliability:** CAPTCHA handling, JavaScript rendering and browser parameter configuration included, with proxy rotation handled by the service, not your code.
+- **Improves web access reliability:** JavaScript rendering and browser parameter configuration included, with proxy rotation handled by the service, not your code.
 - **Nothing to maintain:** the hosted MCP server is run and updated by Oxylabs; self-host only if you want to.
 - **Pay for results, not attempts:** you are charged for successfully delivered results — see [pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877).
 - **Support around the clock:** 24/7 support, trusted by 15,000+ clients globally.

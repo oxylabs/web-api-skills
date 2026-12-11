@@ -1,11 +1,11 @@
 # Oxylabs Web API — Claude Code Plugin and Agent Skills
 
-[![Web API](https://github.com/oxylabs/web-api-skills/blob/main/Web%20API%20Skills.png)](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=web-api-skills&utm_campaign=banner&groupid=877)
+[![Web API](https://raw.githubusercontent.com/oxylabs/product-integrations/refs/heads/master/banners/154-web-api-skills.png)](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=web-api-skills&utm_campaign=banner&groupid=877)
 
 <p align="left">
-  <a href="https://dashboard.oxylabs.io"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Get_Started-FF6B35?style=for-the-badge" alt="Get started"></a>
+  <a href="https://oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=web-api-skills&utm_campaign=banner&groupid=877"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Get_Started-FF6B35?style=for-the-badge" alt="Get started"></a>
   <a href="https://developers.oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=web-api-skills&utm_campaign=banner&groupid=877"><img src="https://img.shields.io/badge/%F0%9F%93%9A_Documentation-4A90E2?style=for-the-badge" alt="Documentation"></a>
-  <a href="https://dashboard.oxylabs.io"><img src="https://img.shields.io/badge/%F0%9F%93%8A_Dashboard-2EA44F?style=for-the-badge" alt="Dashboard"></a>
+  <a href="https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=web-api-skills&utm_campaign=banner&groupid=877"><img src="https://img.shields.io/badge/%F0%9F%93%8A_Dashboard-2EA44F?style=for-the-badge" alt="Dashboard"></a>
   <a href="https://discord.gg/Pds3gBmKMH"><img src="https://img.shields.io/badge/%F0%9F%92%AC_Discord-5865F2?style=for-the-badge" alt="Discord"></a>
   <a href="https://www.youtube.com/@oxylabs"><img src="https://img.shields.io/badge/%E2%96%B6%EF%B8%8F_YouTube-FF0000?style=for-the-badge" alt="YouTube"></a>
 </p>
@@ -13,14 +13,40 @@
 
 Welcome to the official repository overview for Oxylabs' Web API Skills. This guide is a developer-focused, technical reference covering what Web API Skills do. Skills that teach a coding agent to use the Oxylabs Web API for live web search and web fetch.
 
-This repo works two ways: as a **Claude Code plugin** (the skills plus the Oxylabs-hosted MCP server, set up in one install) or as plain **agent skills** for Claude Code, Cursor, Codex and other skills-aware agents. See [Install](#install).
+This repo works two ways: as a **plugin** for Claude Code, Cursor, Codex or Antigravity (the skills plus the Oxylabs-hosted MCP server, set up in one install) or as plain **agent skills** for any skills-aware agent. See [Install](#install).
 
 
 | Skill | Use it for |
 |---|---|
 | `oxylabs-web-api` | Mechanics — the MCP tools, endpoint parameters (search, company search, scrape), latency, errors, and retries |
 | `oxylabs-web-research` | The research method — search, pick sources, read, cite |
-| `migrate-to-oxylabs` | Porting off Tavily, Exa, Firecrawl, Perplexity, Brave or Linkup |
+
+- [What are the Web API skills?](#what-are-the-web-api-skills)
+- [Install](#install)
+- [API key](#api-key)
+- [Where your data goes](#where-your-data-goes)
+- [MCP server](#mcp-server-optional-recommended)
+- [Troubleshooting](#troubleshooting)
+- [Practical use cases](#practical-use-cases)
+- [Why choose Oxylabs?](#why-choose-oxylabs)
+- [FAQ](#faq)
+- [Learn More](#learn-more)
+- [Contact Us](#contact-us)
+
+## What are the Web API skills?
+
+An agent skill is a directory of instructions a coding agent loads before it writes code. These two
+teach an agent to use the [Oxylabs Web API](https://developers.oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877) for live web search and page reading: which
+endpoint answers which question, what the parameters mean, how to handle latency, errors and retries,
+and how to cite what it read.
+
+The repository works two ways. As a **plugin** — for Claude Code, Cursor, Codex or Antigravity — it
+installs the skills together with the Oxylabs-hosted MCP server in one step, so the agent gets both
+the method and the tools. As plain **agent skills**, it drops two directories into any skills-aware
+agent, with no server involved.
+
+Skills carry no credentials. Your Web API key is supplied separately, as described under
+[API key](#api-key), and goes only to Oxylabs — see [Where your data goes](#where-your-data-goes).
 
 ## Install
 
@@ -45,17 +71,44 @@ Cursor takes the same repo as a plugin too (`.cursor-plugin/`): the skills plus 
 MCP server. Install **Oxylabs Web API** from the Cursor Marketplace, then set your key as
 `OXYLABS_WEB_API_KEY` under **Plugins → Configure**.
 
+Antigravity takes the same repo as a plugin too (`.antigravity-plugin/`, `mcp_config.json`):
+the skills plus the same hosted MCP server. Install it with the Antigravity CLI:
+
+```bash
+agy plugin install https://github.com/oxylabs/web-api-skills
+```
+
+The plugin stays off until it has your key. In the CLI, run `agy`, open `/plugin`, select
+**oxylabs-web-api** under **Installed** and press Space to turn it on; in the Antigravity
+app, turn it on under **Customizations → Installed**. Either way, Antigravity then asks for
+your **Oxylabs Web API key**.
+
+Codex takes the same repo as a plugin as well (`.codex-plugin/`): the skills plus the same
+hosted MCP server, shared by the Codex CLI, IDE extension and desktop app:
+
+```bash
+codex plugin marketplace add oxylabs/web-api-skills
+codex plugin add oxylabs-web-api@oxylabs-web-api
+```
+
+Codex reads the key from `OXYLABS_WEB_API_KEY` when it starts; without it, the Oxylabs
+tools are missing and no error is shown. On macOS, the desktop app opened from the Dock
+doesn't see your shell profile. See the
+[web-api-mcp README](https://github.com/oxylabs/web-api-mcp#connect-to-the-remote-mcp-server)
+for how to make the key visible to it.
+
 Skills are plain directories, so `git clone` + `cp -R skills/* ~/.claude/skills/` also works.
 
 ## API key
 
-1. Log in to the [Oxylabs dashboard](https://dashboard.oxylabs.io).
+1. Log in to the [Oxylabs dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877).
 2. Create a **Web API** instance — keys from other Oxylabs products don't work here.
 3. Generate an API key on that instance.
-4. For the Claude Code plugin, paste it when Claude Code asks. For skills installed any
-   other way, `export OXYLABS_WEB_API_KEY=<key>`.
+4. For the Claude Code or Antigravity plugin, paste it when the agent asks. For the Cursor
+   plugin, set it under **Plugins → Configure**. For the Codex plugin and for skills
+   installed any other way, `export OXYLABS_WEB_API_KEY=<key>`.
 
-Start a new session and run `/skills` — all three skills should be listed.
+Start a new session and run `/skills` — both skills should be listed.
 
 ## Where your data goes
 
@@ -79,7 +132,7 @@ for Codex, Cursor and others, or to run the server yourself.
 
 The server also bundles the `oxylabs-web-api` skill itself (as the
 `oxylabs://skill/web-api` resource), so with the server alone you get tools and method;
-install this repo's skills when you also want `migrate-to-oxylabs`, or no server at all.
+install this repo's skills when you also want the research method, or no server at all.
 
 ## Troubleshooting
 
@@ -95,6 +148,52 @@ install this repo's skills when you also want `migrate-to-oxylabs`, or no server
   Open it and switch the source to **Plugin** (the old **User** one reads the key from an
   environment variable that Cursor doesn't see when started from the Dock).
 
+## Practical use cases
+
+| Use case | How the skills help |
+| --- | --- |
+| Giving a coding agent live web access | The agent searches, picks sources, reads them in full and cites them, instead of answering from memory |
+| Grounding an answer in current pages | `oxylabs-web-research` supplies the method: search, select, read, cite |
+| Writing correct Web API calls | `oxylabs-web-api` covers the endpoints, parameters, latency, errors and retries |
+
+## Why choose Oxylabs?
+
+- **Search and read in one place:** ranked results and full page content from the same API, so an agent can cite what it actually read.
+- **Clean Markdown by default:** pages come back ready for a context window instead of raw HTML.
+- **Improves web access reliability:** JavaScript rendering and browser parameter configuration included.
+- **Nothing to maintain:** the hosted MCP server is run and updated by Oxylabs; self-host only if you want to.
+- **Pay for results, not attempts:** you are charged for successfully delivered results — see [pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877).
+- **Support around the clock:** 24/7 support, trusted by 15,000+ clients globally.
+
+To evaluate our products before purchasing, you may request a free trial by submitting an inquiry. Free trials are subject to approval and involve no upfront commitment.
+
+## FAQ
+
+### Do I need the MCP server as well?
+
+No. The skills work on their own — they call the Web API over plain HTTP. The server adds
+typed tools the agent can call, which is why the plugin installs both. It also bundles the
+`oxylabs-web-api` skill as a resource, so connecting the server alone still gives an agent the method.
+
+### Why does my key return 401?
+
+Almost always because it belongs to a different Oxylabs product. Web API needs its own instance and
+its own key — see [API key](#api-key).
+
+### What does a 429 with `QUOTA_EXCEEDED` mean?
+
+The plan's quota is spent. Retrying will not help; top up or move to a larger plan.
+
+### Which agents can run these skills?
+
+Any skills-aware agent — Claude Code, Cursor, Codex and others. `npx skills add` works everywhere;
+Claude Code, Cursor and Antigravity can take the repository as a plugin instead.
+
+### Where does my data go?
+
+Only to Oxylabs: `mcp.oxylabs.io` for the hosted server and `webapi.oxylabs.io` for the API itself.
+Nothing is sent anywhere else. [Where your data goes](#where-your-data-goes) has the detail.
+
 ## Learn More
 
 For detailed configuration, advanced usage, and code examples in multiple languages, check the official documentation:
@@ -108,4 +207,4 @@ MIT
 
 ## Contact Us
 
-If you have questions or need support, reach out to us at [support@oxylabs.io](mailto:support@oxylabs.io), or through live chat in the [Oxylabs Dashboard](https://dashboard.oxylabs.io/). For enterprise inquiries, contact your dedicated account manager.
+If you have questions or need support, reach out to us at [support@oxylabs.io](mailto:support@oxylabs.io), or through live chat in the [Oxylabs Dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877). For enterprise inquiries, contact your dedicated account manager.

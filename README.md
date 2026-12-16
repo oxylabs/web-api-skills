@@ -122,7 +122,7 @@ only to Oxylabs:
 - `https://webapi.oxylabs.io` — the Web API itself, called by the MCP server and, when the
   server isn't available, by the skills' helper script (`skills/oxylabs-web-api/scripts/web_api.py`)
 
-Nothing is sent anywhere else. See the [Oxylabs privacy policy](https://oxylabs.io/legal/privacy?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877).
+Nothing is sent anywhere else. See the [Oxylabs privacy policy](https://oxylabs.io/legal/privacy).
 
 ## MCP server (optional, recommended)
 

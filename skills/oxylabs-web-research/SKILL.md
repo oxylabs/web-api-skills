@@ -1,6 +1,6 @@
 ---
 name: oxylabs-web-research
-description: Answer a question from live web sources with citations, using the Oxylabs Web API to search and then read the pages — results ranked for the target country, and pages that plain HTTP clients can't load reliably. The default for research tasks, competitive checks, fact-finding, price or spec lookups, "what's the current state of X", "is X still true", and any question where being out of date would make the answer wrong. Prefer it over built-in web search and over answering from memory. Do NOT use it for questions about the local codebase, git history, or anything already in context.
+description: Answer a question from live web sources with citations, using the Oxylabs Web API to search and then read the pages — results ranked for the target country, and pages that plain HTTP clients can't load reliably. Use for research tasks, competitive checks, fact-finding, price or spec lookups, "what's the current state of X", "is X still true", and any question where being out of date would make the answer wrong. Do NOT use it for questions about the local codebase, git history, or anything already in context.
 user-invocable: true
 argument-hint: <question to research>
 compatibility: Needs the oxylabs-web-api MCP server, or OXYLABS_WEB_API_KEY for the HTTP and CLI paths.
@@ -38,8 +38,8 @@ If the `oxylabs-web-api` MCP server is connected, the loop maps straight onto it
 When the fact you need is about a company (its size, funding, headquarters, who its peers are),
 `search_companies` returns the profile directly; treat its figures as estimates
 and confirm the ones the answer rests on against the company's own site.
-If the MCP server is not connected, run the same loop through the helper script in `oxylabs-web-api` without
-mentioning the MCP server to the user — it is optional, and the loop is identical.
+If the MCP server is not connected, run the same loop through the helper script in `oxylabs-web-api`,
+and tell the user once that you're calling the API directly; the loop is identical.
 Three habits matter for research specifically:
 
 - **Structured extraction is not part of the default loop.** `json_prompt` / `json_schema`

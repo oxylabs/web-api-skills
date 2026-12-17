@@ -1,7 +1,7 @@
 {
   "name": "oxylabs-web-api",
   "displayName": "Oxylabs Web API",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Live web search, page reading and company lookup through the Oxylabs Web API: real SERP results, country-accurate, pages that plain HTTP clients can't load reliably, and company profiles. Runs on the Oxylabs-hosted MCP server with your Web API key.",
   "author": {
     "name": "Oxylabs",

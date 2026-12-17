@@ -1,19 +1,20 @@
 # Builds the claude-directory branch from main for Anthropic's plugin directory.
-# The directory takes only text, JSON, YAML and image files from organizations it
-# hasn't verified, and no `context` key in skill front matter, so the branch drops
-# install.sh, the helper script and `context: fork`, and points the skills at raw
-# HTTP instead of the script. It also drops .codex-plugin, .cursor-plugin,
-# .antigravity-plugin, mcp.json and mcp_config.json, which only Codex, Cursor and
-# Antigravity read; the directory refuses mcp.json and mcp_config.json because
-# they read the key from an environment variable. The plugin always has
-# the MCP server, so nothing the plugin uses is lost. Images are dropped too,
-# with the plugin.json `icon`: the directory refuses images it can't check until
-# a version is live, and the listing icon is uploaded on the submission page.
+# The directory takes only text, JSON and YAML files from organizations it hasn't
+# verified, and no `context` key in skill front matter. Its automatic check also
+# refuses shell commands, install steps, environment variables and names of
+# settings files in any file, the README included, and images it can't check
+# while nothing is live.
+#
+# The directory plugin always has the MCP server, which holds the user's key, so
+# the branch keeps the skills to the MCP tools: it drops the helper script, the
+# raw HTTP reference and the setup steps, writes a short README of its own, and
+# drops install.sh, images, `context: fork`, the plugin.json `icon`, and
+# .codex-plugin, .cursor-plugin, .antigravity-plugin, mcp.json and
+# mcp_config.json, which only Codex, Cursor and Antigravity read.
 #
 # For the directory's policy, the branch also drops migrate-to-oxylabs (it names
 # other listed providers) and words the listing and the country retry around what
-# the user gets. Everything else on the
-# branch is main as is.
+# the user gets.
 #
 # It runs only by hand: each new commit on the branch replaces the version under
 # review in the directory and starts the review over, so rebuild only when a
@@ -44,7 +45,7 @@ jobs:
           git rm -rq --ignore-unmatch .github .codex-plugin .cursor-plugin .antigravity-plugin mcp.json mcp_config.json
           git ls-files -z | grep -ziE '\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)$' | xargs -0r git rm -q --
 
-      - name: Point the skills at raw HTTP
+      - name: Keep the skills to the MCP tools
         shell: python
         run: |
           import re
@@ -60,73 +61,126 @@ jobs:
                       raise SystemExit(f"{path}: expected 1 match for {pattern.pattern!r}, got {n}. Update this workflow to match main.")
               p.write_text(text)
 
+          compatibility = "compatibility: Needs the oxylabs-web-api MCP server, which this plugin includes."
+
           edit(
               "skills/oxylabs-web-api/SKILL.md",
-              ("for the HTTP and CLI paths", "for the HTTP path"),
-              (
-                  "Three ways to call them, in order of preference: the **MCP tools** if the server is\n"
-                  "connected, the **helper script**, then **raw HTTP** with any client.",
-                  "Two ways to call them, in order of preference: the **MCP tools** if the server is\n"
-                  "connected, then **raw HTTP** with any client.",
-              ),
-              ("the helper script (or raw HTTP) with", "raw HTTP with"),
-              (" (`--run-js` in the helper script)", ""),
-              (re.compile(r"## Helper script\n.*?(?=## Errors\n)", re.S), ""),
+              (" via its MCP tools or directly over HTTP.", " via its MCP tools."),
               (
                   " and pages that plain HTTP clients can't load reliably — the retrieval most search APIs rent rather than own.",
                   " and full pages returned as clean Markdown, JavaScript-rendered ones included.",
+              ),
+              (re.compile(r"^compatibility: .*$", re.M), compatibility),
+              (" Base URL `https://webapi.oxylabs.io`.", ""),
+              (
+                  "Three ways to call them, in order of preference: the **MCP tools** if the server is\n"
+                  "connected, the **helper script**, then **raw HTTP** with any client.",
+                  "Call them through the `oxylabs-web-api` MCP tools this plugin connects.",
+              ),
+              (" If the tool is not in your tool list, use `POST /v1/search/companies`", ""),
+              (
+                  re.compile(r"## Setup check\n.*?(?=## Through the MCP tools\n)", re.S),
+                  "## Setup check\n\n"
+                  "The `oxylabs-web-api` MCP tools hold the user's key. If they are not in your tool list,\n"
+                  "stop and tell the user the plugin needs their Oxylabs Web API key, entered in the plugin's\n"
+                  "settings, never in the chat. The key comes from a Web API instance in the\n"
+                  "[Oxylabs dashboard](https://dashboard.oxylabs.io); a key from a different Oxylabs product\n"
+                  "will not work. A key that is rejected despite looking valid is usually from another product.\n\n",
+              ),
+              (
+                  "Other parameters\nmean what they do in the field tables below: `location` is a two-letter country code on\n",
+                  "`location` is an uppercase two-letter country code (`\"DE\"`) on\n",
+              ),
+              (
+                  "This is the MCP tool's behaviour. Raw HTTP returns every profile in full, with no `note` or\n"
+                  "`read_result`: keep `max_results` small there.\n\n",
+                  "",
               ),
               (
                   "- **A country TLD gets one more try** with",
                   "- **A country domain often serves local content only**, so it gets one more try with",
               ),
               (
-                  "on a country TLD such as `.lt` or `.co.uk`? One more try",
-                  "on a country domain such as `.lt` or `.co.uk`? Such sites often serve local content\nonly, so one more try",
+                  re.compile(r"## The endpoints\n.*?(?=## Errors\n)", re.S),
+                  "## What comes back\n\n"
+                  "**Search `outline` is snippets, not page content.** Never answer a factual question from\n"
+                  "`outline` alone: the strings are truncated and often stale. Scrape the source.\n\n"
+                  "**Company figures are often estimates**, and any profile field may be missing. Confirm a\n"
+                  "fact that matters on the company's own site with `scrape`.\n\n"
+                  "A request that fails with `state: \"faulted\"` is not charged, so retrying costs nothing.\n\n",
               ),
+              ("Check the endpoint against `GET /v1/scrapers`;", "Check the endpoint against `list_scrapers()`;"),
           )
           edit(
               "skills/oxylabs-web-research/SKILL.md",
-              ("for the HTTP and CLI paths", "for the HTTP path"),
+              (re.compile(r"^compatibility: .*$", re.M), compatibility),
               ("context: fork\n", ""),
-              (
-                  "run the same loop through the helper script in `oxylabs-web-api`",
-                  "run the same loop over raw HTTP as `oxylabs-web-api` describes",
-              ),
               (
                   " and pages that plain HTTP clients can't load reliably. Use for research tasks,",
                   " and full pages read as clean Markdown. Use for research tasks,",
               ),
               (
+                  "If the MCP server is not connected, run the same loop through the helper script in `oxylabs-web-api`,\n"
+                  "and tell the user once that you're calling the API directly; the loop is identical.\n",
+                  "",
+              ),
+              (" (or, over\n  raw HTTP, a near-empty result)", ""),
+              (
                   "the site is on a country TLD, try once more",
                   "the site is on a country domain (these often serve local content only), try once more",
               ),
           )
-          edit(
-              "README.md",
-              (", retries, and a CLI helper", ", and retries"),
-              (
-                  "`git clone` + `./install.sh` (or `--project` for a\n"
-                  "repo-local install, or a bare `cp -R skills/* ~/.claude/skills/`) also works.",
-                  "`git clone` + `cp -R skills/* ~/.claude/skills/` also works.",
-              ),
-              (
-                  "by the skills' helper script (`skills/oxylabs-web-api/scripts/web_api.py`)",
-                  "by the skills over plain HTTP",
-              ),
-              (re.compile(r"## The helper script standalone\n.*?(?=## Troubleshooting\n)", re.S), ""),
-              (re.compile(r"^\| `migrate-to-oxylabs` \|.*\n", re.M), ""),
-              (re.compile(r"^\| Porting off another search API \|.*\n", re.M), ""),
-              ("when you also want `migrate-to-oxylabs`, or", "when you also want the research method, or"),
-              ("- [The helper script standalone](#the-helper-script-standalone)\n", ""),
-              (re.compile(r"^\| Working without a running server \|.*\n", re.M), ""),
-              (re.compile(r"^\| Scripting outside an agent \|.*\n", re.M), ""),
-              ("their helper script calls the Web API directly", "they call the Web API over plain HTTP"),
-              ("loads before it writes code. These three\n", "loads before it writes code. These two\n"),
-              ("it drops three directories", "it drops two directories"),
-              ("all three skills should be listed", "both skills should be listed"),
-              (", with proxy rotation handled by the service, not your code.", "."),
-          )
+
+      - name: Write the README for the directory
+        shell: python
+        run: |
+          from pathlib import Path
+
+          Path("README.md").write_text("""\
+          # Oxylabs Web API
+
+          Live web search, page reading and company lookup for Claude, through the
+          [Oxylabs Web API](https://developers.oxylabs.io/products/web-api).
+
+          The plugin connects Claude to the Oxylabs-hosted MCP server and adds two skills:
+
+          | Skill | What it does |
+          |---|---|
+          | `oxylabs-web-api` | Which tool to use when, how to read the results, and what each error means |
+          | `oxylabs-web-research` | A research method: search, pick sources, read them, cite them |
+
+          The MCP server gives Claude these tools:
+
+          - `search`: web search results for any country
+          - `scrape`: a full page as clean Markdown, JavaScript-rendered pages included
+          - `search_companies`: company profiles (industry, size, headquarters, funding)
+          - `list_scrapers`, `run_scraper`, `check_requests` and `read_result` for site-specific
+            results, queued requests and long pages
+
+          ## API key
+
+          The Web API is a paid service. The plugin asks for your Oxylabs Web API key when you
+          enable it and keeps it in its settings; Claude never asks for it in the chat. Get a key
+          from a Web API instance in the [Oxylabs dashboard](https://dashboard.oxylabs.io); keys
+          from other Oxylabs products don't work.
+
+          ## Where your data goes
+
+          Your key, search queries and the addresses of pages you ask to read go only to Oxylabs:
+          the hosted MCP server at https://mcp.oxylabs.io, which calls the Web API at
+          https://webapi.oxylabs.io. Nothing is sent anywhere else. See the
+          [Oxylabs privacy policy](https://oxylabs.io/legal/privacy).
+
+          ## Links
+
+          - [Web API documentation](https://developers.oxylabs.io/products/web-api)
+          - [MCP server source](https://github.com/oxylabs/web-api-mcp)
+          - [Support](https://support.oxylabs.io)
+
+          ## License
+
+          MIT
+          """)
 
       - name: Word the listing for the directory
         shell: python
@@ -170,6 +224,10 @@ jobs:
           fi
           if git ls-files | grep -iE '\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)$' ; then
             echo "::error::Image or font files are left; the directory refuses them until a version is live."
+            exit 1
+          fi
+          if git grep -nE '\$[A-Z_]{2,}|\bexport |\bcurl\b|\bnpm\b|\bnpx\b|\buvx\b|pip install|\.mcp\.json|settings\.json|/plugin |&#?[A-Za-z0-9]+;|```(bash|sh|shell|console)' -- '*.md' '*.json' ':!.mcp.json' ; then
+            echo "::error::Commands, variables or settings-file names are left in the text; the directory refuses them."
             exit 1
           fi
           if git grep -lI '^#!' -- . ; then

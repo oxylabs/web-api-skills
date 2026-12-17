@@ -104,9 +104,16 @@ Skills are plain directories, so `git clone` + `cp -R skills/* ~/.claude/skills/
 1. Log in to the [Oxylabs dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=web-api-skills&groupid=877).
 2. Create a **Web API** instance — keys from other Oxylabs products don't work here.
 3. Generate an API key on that instance.
-4. For the Claude Code or Antigravity plugin, paste it when the agent asks. For the Cursor
-   plugin, set it under **Plugins → Configure**. For the Codex plugin and for skills
-   installed any other way, `export OXYLABS_WEB_API_KEY=<key>`.
+4. Set it in your tool's plugin settings, never in the chat:
+   - **Claude Code:** the key prompt when the plugin is enabled, or
+     `/plugin configure oxylabs-web-api@oxylabs-web-api`.
+   - **Antigravity:** the **Oxylabs Web API key** prompt Antigravity shows when you turn
+     the plugin on (see [Install](#install)).
+   - **Cursor:** **Plugins → Configure**.
+   - **Codex, and skills installed any other way:** `export OXYLABS_WEB_API_KEY=<key>` in
+     your shell before starting the agent.
+
+   The agent never asks for the key in the chat, so it doesn't end up in transcripts or logs.
 
 Start a new session and run `/skills` — both skills should be listed.
 

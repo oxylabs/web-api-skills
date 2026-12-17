@@ -37,8 +37,8 @@ If the `oxylabs-web-api` MCP server is connected, the loop maps straight onto it
 When the fact you need is about a company (its size, funding, headquarters, who its peers are),
 `search_companies` returns the profile directly; treat its figures as estimates
 and confirm the ones the answer rests on against the company's own site.
-If the MCP server is not connected, run the same loop over raw HTTP as `oxylabs-web-api` describes without
-mentioning the MCP server to the user — it is optional, and the loop is identical.
+If the MCP server is not connected, run the same loop over raw HTTP as `oxylabs-web-api` describes,
+and tell the user once that you're calling the API directly; the loop is identical.
 Three habits matter for research specifically:
 
 - **Structured extraction is not part of the default loop.** `json_prompt` / `json_schema`

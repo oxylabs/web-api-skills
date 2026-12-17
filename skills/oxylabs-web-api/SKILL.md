@@ -75,14 +75,21 @@ The page is still a good *source*: it is evidence, and you do the reasoning.
 ## Setup check
 
 If the `oxylabs-web-api` MCP tools are in your tool list, use them: the server holds the
-key. If they are not, use raw HTTP with `OXYLABS_WEB_API_KEY`, and tell the user once
-that you're calling the API directly because the MCP server isn't connected.
+key. If they are not, use raw HTTP with `OXYLABS_WEB_API_KEY`, and
+tell the user once that you're calling the API directly because the MCP server isn't
+connected.
 
-If the MCP tools are absent **and** `OXYLABS_WEB_API_KEY` is unset, stop and ask the user
-for the key: every call will 401 without it.
+If the MCP tools are absent **and** `OXYLABS_WEB_API_KEY` is unset, stop: every call will
+401 without it. **Never ask the user to paste the key into the chat**, and never write a key
+into a command or file yourself: the chat, transcripts and shell logs would keep it. Tell
+them to set it outside the chat instead, then retry:
+
+- in their agent's plugin settings (Antigravity asks for it when the plugin is turned on;
+  Claude Code: `/plugin configure oxylabs-web-api@oxylabs-web-api`), or
+- in their own shell before starting the agent: `export OXYLABS_WEB_API_KEY=<key>`
 
 ```bash
-[ -n "$OXYLABS_WEB_API_KEY" ] && echo "key present" || echo "ask the user for OXYLABS_WEB_API_KEY"
+[ -n "$OXYLABS_WEB_API_KEY" ] && echo "key present" || echo "key missing: the user sets OXYLABS_WEB_API_KEY outside the chat"
 ```
 
 ### Getting a key
@@ -92,7 +99,7 @@ The user has to do this; you can't:
 1. Log in to the [Oxylabs dashboard](https://dashboard.oxylabs.io).
 2. Create a **Web API** instance (a key from a different Oxylabs product will not work here).
 3. Generate an API key on that instance and copy it.
-4. Export it: `export OXYLABS_WEB_API_KEY=<key>`
+4. Set it in the plugin's settings, or `export OXYLABS_WEB_API_KEY=<key>` in their shell.
 
 A key that 401s despite looking valid is usually from a different Oxylabs product.
 
@@ -252,7 +259,7 @@ client works; this is also the contract for integrating the API into an applicat
 |---|---|---|
 | `query` | string, **required** | 1–2048 characters. Write it like a search query, not a sentence. |
 | `max_results` | integer, 1–20 | Default 10. |
-| `location` | string | ISO 3166-1 alpha-2 country code, e.g. `"DE"`, case-insensitive. A place name such as `"Germany"` is a `400`. |
+| `location` | string | ISO 3166-1 alpha-2 country code, e.g. `"DE"`. Send it uppercase: search also accepts `"de"`, but scrape doesn't. A place name such as `"Germany"` is a `400`. |
 
 Returns `results[]` with `title`, `outline` (list of snippet strings), `url`,
 `metadata.position`, plus `related_searches[]` (`query`), `related_questions[]` (`question`,
@@ -291,7 +298,7 @@ with `scrape`. A failed lookup is a `500` with `state: "faulted"`, not charged.
 | `url` | string, **required** | Absolute `http(s)` URL. |
 | `output` | array | `["markdown"]`, `["html"]`, `["json"]`, `["screenshot"]`, or a combination. |
 | `json` | object | `{"prompt": "fields to extract"}` or `{"schema": {…}}` — one of the two, never both (a `400`). With `output: ["json"]`, runs the AI parser; the result lands under the result's `json` key. Leave `json` out and send `output: ["json"]` alone to run the endpoint's dedicated parser, where it has one. |
-| `location` | string | ISO 3166-1 alpha-2 country code in uppercase, e.g. `"DE"`; `"de"` is a `400`. |
+| `location` | string | ISO 3166-1 alpha-2 country code in uppercase, e.g. `"DE"`. Unlike search, scrape rejects lowercase: `"de"` is a `400`. |
 | `device` | string | `"desktop"` or `"mobile"`. |
 | `run_js` | boolean | Execute page JavaScript. |
 

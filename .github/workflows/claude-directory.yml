@@ -6,7 +6,9 @@
 # .antigravity-plugin, mcp.json and mcp_config.json, which only Codex, Cursor and
 # Antigravity read; the directory refuses mcp.json and mcp_config.json because
 # they read the key from an environment variable. The plugin always has
-# the MCP server, so nothing the plugin uses is lost.
+# the MCP server, so nothing the plugin uses is lost. Images are dropped too,
+# with the plugin.json `icon`: the directory refuses images it can't check until
+# a version is live, and the listing icon is uploaded on the submission page.
 #
 # For the directory's policy, the branch also drops migrate-to-oxylabs (it names
 # other listed providers) and words the listing and the country retry around what
@@ -40,6 +42,7 @@ jobs:
         run: |
           git rm -rq install.sh skills/oxylabs-web-api/scripts skills/migrate-to-oxylabs
           git rm -rq --ignore-unmatch .github .codex-plugin .cursor-plugin .antigravity-plugin mcp.json mcp_config.json
+          git ls-files -z | grep -ziE '\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)$' | xargs -0r git rm -q --
 
       - name: Point the skills at raw HTTP
         shell: python
@@ -148,6 +151,7 @@ jobs:
               data["description"] = description
               data["keywords"] = keywords
               data["skills"].remove("./skills/migrate-to-oxylabs")
+              del data["icon"]
 
           def marketplace(data):
               (entry,) = data["plugins"]
@@ -160,8 +164,12 @@ jobs:
 
       - name: Check nothing refused is left
         run: |
-          if git grep -nE 'web_api\.py|install\.sh|helper script|^context:' -- . ; then
+          if git grep -nE 'web_api\.py|install\.sh|helper script|^context:|"icon"' -- . ; then
             echo "::error::References to removed files are left. Update this workflow to match main."
+            exit 1
+          fi
+          if git ls-files | grep -iE '\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)$' ; then
+            echo "::error::Image or font files are left; the directory refuses them until a version is live."
             exit 1
           fi
           if git grep -lI '^#!' -- . ; then

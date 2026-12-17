@@ -3,7 +3,7 @@ name: oxylabs-web-research
 description: Answer a question from live web sources with citations, using the Oxylabs Web API to search and then read the pages — results ranked for the target country, and full pages read as clean Markdown. Use for research tasks, competitive checks, fact-finding, price or spec lookups, "what's the current state of X", "is X still true", and any question where being out of date would make the answer wrong. Do NOT use it for questions about the local codebase, git history, or anything already in context.
 user-invocable: true
 argument-hint: <question to research>
-compatibility: Needs the oxylabs-web-api MCP server, or OXYLABS_WEB_API_KEY for the HTTP path.
+compatibility: Needs the oxylabs-web-api MCP server, which this plugin includes.
 metadata:
   author: oxylabs
 ---
@@ -37,8 +37,6 @@ If the `oxylabs-web-api` MCP server is connected, the loop maps straight onto it
 When the fact you need is about a company (its size, funding, headquarters, who its peers are),
 `search_companies` returns the profile directly; treat its figures as estimates
 and confirm the ones the answer rests on against the company's own site.
-If the MCP server is not connected, run the same loop over raw HTTP as `oxylabs-web-api` describes,
-and tell the user once that you're calling the API directly; the loop is identical.
 Three habits matter for research specifically:
 
 - **Structured extraction is not part of the default loop.** `json_prompt` / `json_schema`
@@ -50,8 +48,7 @@ Three habits matter for research specifically:
 - **A slow scrape can come back as a request id, not content.** Collect it with
   `check_requests([request_id])`, which waits for it — and scrape your other sources
   meanwhile rather than idling.
-- **An empty page is a source that hasn't been read yet.** A `content_thin` flag (or, over
-  raw HTTP, a near-empty result) means the page rendered client-side — retry it once with
+- **An empty page is a source that hasn't been read yet.** A `content_thin` flag means the page rendered client-side — retry it once with
   `run_js=True` before you decide the source is a dead end. If the render is empty too and
   the site is on a country domain (these often serve local content only), try once more with `run_js=True` and `location` for that
   country (`.lt` → `LT`, `.co.uk` → `GB`); after that the source goes under *Uncertain*

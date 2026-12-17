@@ -1,9 +1,9 @@
 ---
 name: oxylabs-web-api
-description: Search the live web and read any web page through the Oxylabs Web API, via its MCP tools or directly over HTTP. Results ranked for the target country, and full pages returned as clean Markdown, JavaScript-rendered ones included. Use for "search for", "look up", "find me", "what's the latest on", "fetch this page", "read this URL", "find companies that…", "who are X's competitors", company profiles, pricing or availability checks, competitor research, and anything where being out of date makes the answer wrong. Do NOT use it for local files, git, package managers, deployments, or code editing.
+description: Search the live web and read any web page through the Oxylabs Web API, via its MCP tools. Results ranked for the target country, and full pages returned as clean Markdown, JavaScript-rendered ones included. Use for "search for", "look up", "find me", "what's the latest on", "fetch this page", "read this URL", "find companies that…", "who are X's competitors", company profiles, pricing or availability checks, competitor research, and anything where being out of date makes the answer wrong. Do NOT use it for local files, git, package managers, deployments, or code editing.
 user-invocable: true
 argument-hint: <query or URL>
-compatibility: Needs the oxylabs-web-api MCP server, or OXYLABS_WEB_API_KEY for the HTTP path.
+compatibility: Needs the oxylabs-web-api MCP server, which this plugin includes.
 metadata:
   author: oxylabs
 ---
@@ -11,10 +11,9 @@ metadata:
 # Oxylabs Web API
 
 Three endpoints. `search` finds URLs, `scrape` reads them, and `search_companies` looks up
-companies and returns their profiles rather than URLs. Base URL `https://webapi.oxylabs.io`.
+companies and returns their profiles rather than URLs.
 
-Two ways to call them, in order of preference: the **MCP tools** if the server is
-connected, then **raw HTTP** with any client.
+Call them through the `oxylabs-web-api` MCP tools this plugin connects.
 
 ## What it costs you in time
 
@@ -37,7 +36,7 @@ more, or both:
 | Need | Call | When |
 |---|---|---|
 | Search the web for information | `search` | No URL yet. One question per search |
-| Look up a company, or find companies matching a description | `search_companies` | The answer is company facts — industry, size, headquarters, funding, revenue, web traffic — not a web page. One query describes the whole set, and there is no `location` parameter, so put the country or city in the query (`"fintech startups in Lithuania"`). For "who are X's competitors", describe them in the query; for how they compare on pricing or features, `search` and `scrape` the sources. If the tool is not in your tool list, use `POST /v1/search/companies` |
+| Look up a company, or find companies matching a description | `search_companies` | The answer is company facts — industry, size, headquarters, funding, revenue, web traffic — not a web page. One query describes the whole set, and there is no `location` parameter, so put the country or city in the query (`"fintech startups in Lithuania"`). For "who are X's competitors", describe them in the query; for how they compare on pricing or features, `search` and `scrape` the sources. |
 | Read a page you have a URL for | `scrape` | The default, for any site. Markdown, one fetch |
 | Read a page that came back empty or with indication that it requires javascript rendering | `scrape` + `run_js=True` | Only after a plain scrape returned `content_thin` |
 | Named fields off any page | `scrape(url, json_prompt=…)` | No dedicated endpoint fits, or its parser lacked the fields. The AI parser extracts what you describe |
@@ -74,34 +73,11 @@ The page is still a good *source*: it is evidence, and you do the reasoning.
 
 ## Setup check
 
-If the `oxylabs-web-api` MCP tools are in your tool list, use them: the server holds the
-key. If they are not, use raw HTTP with `OXYLABS_WEB_API_KEY`, and
-tell the user once that you're calling the API directly because the MCP server isn't
-connected.
-
-If the MCP tools are absent **and** `OXYLABS_WEB_API_KEY` is unset, stop: every call will
-401 without it. **Never ask the user to paste the key into the chat**, and never write a key
-into a command or file yourself: the chat, transcripts and shell logs would keep it. Tell
-them to set it outside the chat instead, then retry:
-
-- in their agent's plugin settings (Antigravity asks for it when the plugin is turned on;
-  Claude Code: `/plugin configure oxylabs-web-api@oxylabs-web-api`), or
-- in their own shell before starting the agent: `export OXYLABS_WEB_API_KEY=<key>`
-
-```bash
-[ -n "$OXYLABS_WEB_API_KEY" ] && echo "key present" || echo "key missing: the user sets OXYLABS_WEB_API_KEY outside the chat"
-```
-
-### Getting a key
-
-The user has to do this; you can't:
-
-1. Log in to the [Oxylabs dashboard](https://dashboard.oxylabs.io).
-2. Create a **Web API** instance (a key from a different Oxylabs product will not work here).
-3. Generate an API key on that instance and copy it.
-4. Set it in the plugin's settings, or `export OXYLABS_WEB_API_KEY=<key>` in their shell.
-
-A key that 401s despite looking valid is usually from a different Oxylabs product.
+The `oxylabs-web-api` MCP tools hold the user's key. If they are not in your tool list,
+stop and tell the user the plugin needs their Oxylabs Web API key, entered in the plugin's
+settings, never in the chat. The key comes from a Web API instance in the
+[Oxylabs dashboard](https://dashboard.oxylabs.io); a key from a different Oxylabs product
+will not work. A key that is rejected despite looking valid is usually from another product.
 
 ## Through the MCP tools
 
@@ -115,8 +91,7 @@ Which tool to use is the table above; the signatures:
 `run_scraper(endpoint, params, structured, parser, json_prompt, json_schema)` ·
 `check_requests(request_ids)` · `read_result(request_id, page, offset, length)`
 
-`scrape`'s `format` is `"markdown"` (default), `"html"` or `"screenshot"`. Other parameters
-mean what they do in the field tables below: `location` is a two-letter country code on
+`scrape`'s `format` is `"markdown"` (default), `"html"` or `"screenshot"`. `location` is an uppercase two-letter country code (`"DE"`) on
 `search` and `scrape`; `search_companies` has no `location`, so put the place in its `query`.
 
 ### Slow scrapes come back as a request id
@@ -161,9 +136,6 @@ fall back to the AI parser item by item: rerun the failed items with `parser="ai
 Use `run_js` only when a plain `scrape` came back empty or skeletal.
 
 ### A long company list
-
-This is the MCP tool's behaviour. Raw HTTP returns every profile in full, with no `note` or
-`read_result`: keep `max_results` small there.
 
 A profile is a few hundred tokens, so about twenty or more companies can outgrow one reply.
 `search_companies` then shortens every company, only as far as it must: first to key facts
@@ -245,91 +217,15 @@ types (more current than any documentation, this file included), then
 default; others return Markdown where offered. Set `output` in `params` otherwise, e.g.
 `["markdown"]` for a page that has a dedicated parser, or `["html"]` for the markup.
 
-## The endpoints
+## What comes back
 
-One shape: `POST https://webapi.oxylabs.io/v1/search`, `/v1/search/companies` or `/v1/scrape`,
-with `Authorization: Bearer $OXYLABS_WEB_API_KEY`, `Content-Type: application/json`, and a
-JSON body from the tables below. `GET /v1/scrapers` (same auth) lists the target-specific
-endpoints; `?group_by=json_output_support` shows which have a dedicated parser. Any HTTP
-client works; this is also the contract for integrating the API into an application.
+**Search `outline` is snippets, not page content.** Never answer a factual question from
+`outline` alone: the strings are truncated and often stale. Scrape the source.
 
-### Search — `POST /v1/search`
+**Company figures are often estimates**, and any profile field may be missing. Confirm a
+fact that matters on the company's own site with `scrape`.
 
-| Field | Type | Notes |
-|---|---|---|
-| `query` | string, **required** | 1–2048 characters. Write it like a search query, not a sentence. |
-| `max_results` | integer, 1–20 | Default 10. |
-| `location` | string | ISO 3166-1 alpha-2 country code, e.g. `"DE"`. Send it uppercase: search also accepts `"de"`, but scrape doesn't. A place name such as `"Germany"` is a `400`. |
-
-Returns `results[]` with `title`, `outline` (list of snippet strings), `url`,
-`metadata.position`, plus `related_searches[]` (`query`), `related_questions[]` (`question`,
-nullable `title` and `snippet`) and `metadata.request_id`. `results` is always present,
-possibly empty; the related lists are left out when empty. A `200` carries `state: "done"`;
-a failed search is a `500` with `state: "faulted"`, not charged.
-
-**`outline` is search snippets, not page content.** Never answer a factual question
-from `outline` alone — the strings are truncated and often stale. Scrape the source.
-
-### Company search — `POST /v1/search/companies`
-
-| Field | Type | Notes |
-|---|---|---|
-| `query` | string, **required** | 1–2000 characters. A company name, or a free-text description of the companies wanted: what they do, where, how big. |
-| `max_results` | integer, 1–100 | Default 10. Profiles are long: ask for what you will use. |
-
-No `location` or filter field: put those in the `query`
-(`"electric vehicle battery makers in Germany"`).
-
-Returns `results[]` of company profiles, best match first, plus `metadata.request_id`. A
-`200` carries `state: "done"`. Every field of a profile may be missing or `null`:
-`name`, `website_url`, `linkedin_url`, `description`, `industry`, `type`, `founded_year`,
-`employees_count`, `headquarters` (`address`, `city`, `state`, `country`), `funding`
-(`total_usd`, `latest_round` with `type`, `date` and `amount_usd`, `investors[]`),
-`revenue_annual_usd` and `web_traffic` (`visits_monthly`, `avg_visit_duration_seconds`,
-`global_rank`, `country_rank`, `history[]` of `month` and `value`).
-
-**The figures are often estimates.** Confirm a fact that matters on the company's own site
-with `scrape`. A failed lookup is a `500` with `state: "faulted"`, not charged.
-
-### Scrape — `POST /v1/scrape`
-
-| Field | Type | Notes |
-|---|---|---|
-| `url` | string, **required** | Absolute `http(s)` URL. |
-| `output` | array | `["markdown"]`, `["html"]`, `["json"]`, `["screenshot"]`, or a combination. |
-| `json` | object | `{"prompt": "fields to extract"}` or `{"schema": {…}}` — one of the two, never both (a `400`). With `output: ["json"]`, runs the AI parser; the result lands under the result's `json` key. Leave `json` out and send `output: ["json"]` alone to run the endpoint's dedicated parser, where it has one. |
-| `location` | string | ISO 3166-1 alpha-2 country code in uppercase, e.g. `"DE"`. Unlike search, scrape rejects lowercase: `"de"` is a `400`. |
-| `device` | string | `"desktop"` or `"mobile"`. |
-| `run_js` | boolean | Execute page JavaScript. |
-
-**Always send `output: ["markdown"]` when reading a page.** The API renders Markdown
-server-side, a fraction of HTML's tokens. Never fetch HTML to convert it yourself; use
-`["html"]` only when you need the markup itself.
-
-For particular fields, check `GET /v1/scrapers?group_by=json_output_support` first. On a
-`json_supported` endpoint, `output: ["json"]` with no `json` field returns the dedicated
-parser's structure. Otherwise, or if it lacks what you need, add `json.prompt` (or
-`json.schema`) for the AI parser. The generic `/v1/scrape` URL endpoint has only the AI parser.
-
-A synchronous scrape that times out answers a `500` titled `REQUEST_FAILED_SCRAPE_TIMEOUT`.
-Send the same body to the matching `/v1/async/...` endpoint; its reply carries
-`metadata.request_id`. Poll `GET /v1/async/scrape/{request_id}` every 5 seconds while
-`state` is `pending`. A faulted request, sync or queued, is a `500` with
-`state: "faulted"`, a `title` naming why (e.g. `REQUEST_FAILED_AFTER_TOO_MANY_RETRIES`,
-`PARSE_FAILED`) and a `detail`. It is not charged, so retrying costs nothing.
-
-**Nearly empty Markdown means the page rendered client-side.** Outside the MCP tools nothing
-flags it: a couple of hundred characters, a bare heading, or "you need to enable JavaScript"
-is the shell. Retry once with `run_js: true`. Still empty
-on a country domain such as `.lt` or `.co.uk`? Such sites often serve local content
-only, so one more try with `run_js: true` and `location`
-for that country (`LT`, `GB`). Empty after that, report the page as unreadable.
-
-Send geo as an uppercase two-letter country code (`"DE"`) on `search` and `scrape`.
-
-Don't fire dozens of scrapes in parallel: for more than five URLs with the same parameters,
-send one `POST /v1/async/scrape/batch` with `url` as an array (up to 5,000 items) and poll
-each `data[].metadata.request_id` it returns. Read what you need from long pages and stop.
+A request that fails with `state: "faulted"` is not charged, so retrying costs nothing.
 
 ## Errors
 
@@ -337,7 +233,7 @@ each `data[].metadata.request_id` it returns. Read what you need from long pages
 |---|---|---|
 | 400 | Validation failed | Each bad field is named in `errors[].pointer` and `errors[].detail`. Fix that field. Do not retry unchanged. |
 | 401 | Bad or missing key | Stop and tell the user. Retrying will not help. |
-| 404 | Unknown endpoint, or a request id that expired or never existed | Check the endpoint against `GET /v1/scrapers`; for a request id, start the request again. |
+| 404 | Unknown endpoint, or a request id that expired or never existed | Check the endpoint against `list_scrapers()`; for a request id, start the request again. |
 | 429 | Rate limit **or** spent quota | Already retried with jittered backoff. If you still see it, slow down; if it persists, the plan's quota may be spent: stop and tell the user to check the Oxylabs dashboard. |
 | 5xx | Transient trouble, or a faulted request | Retry with jittered backoff — the MCP tools already do. A `500` with `state: "faulted"` is not charged, so retrying costs nothing; if it keeps failing, report it with the request id. |
 

@@ -7,12 +7,12 @@
     "url": "https://oxylabs.io"
   },
   "description": "Oxylabs Web API — live web search, page reading and company lookup for agents.",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "plugins": [
     {
       "name": "oxylabs-web-api",
       "source": "./",
-      "description": "Web search in any country: search the web, read web pages as clean Markdown or JSON, and look up company profiles with the Oxylabs Web API.",
+      "description": "Web search in any country: search the web, read web pages as clean Markdown, and look up company profiles with the Oxylabs Web API.",
       "author": {
         "name": "Oxylabs",
         "url": "https://oxylabs.io"

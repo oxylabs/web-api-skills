@@ -189,8 +189,8 @@ jobs:
           from pathlib import Path
 
           description = (
-              "Web search in any country: search the web, read web pages as clean Markdown "
-              "or JSON, and look up company profiles with the Oxylabs Web API."
+              "Web search in any country: search the web, read web pages as clean Markdown, "
+              "and look up company profiles with the Oxylabs Web API."
           )
           keywords = ["oxylabs", "web-api", "web-search", "search", "company-search", "research", "markdown", "mcp"]
 

@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "oxylabs-web-api",
   "displayName": "Oxylabs Web API",
-  "version": "1.2.3",
-  "description": "Live web search, page reading and company lookup through the Oxylabs Web API: search results for any country, full pages returned as clean Markdown (JavaScript-rendered ones included), and company profiles.",
+  "version": "1.2.4",
+  "description": "Web search in any country: search the web, read web pages as clean Markdown or JSON, and look up company profiles with the Oxylabs Web API.",
   "author": {
     "name": "Oxylabs",
     "email": "support@oxylabs.io",

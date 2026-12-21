@@ -1,6 +1,6 @@
 {
   "name": "oxylabs-web-api",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Live web search and page reading through the Oxylabs Web API: real SERP results, country-accurate, and pages that plain HTTP clients can't load reliably. Runs on the Oxylabs-hosted MCP server with your Web API key.",
   "author": {
     "name": "Oxylabs",

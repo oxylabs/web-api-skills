@@ -7,7 +7,7 @@
     "url": "https://oxylabs.io"
   },
   "description": "Oxylabs Web API — live web search, page reading and company lookup for agents.",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "plugins": [
     {
       "name": "oxylabs-web-api",
